@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Пользователи — {{ crm_name }}{% endblock %}
+{% block page_title %}Пользователи{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/users.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="users-head">
+  <div>
+    <p class="section-kicker">Управление командой</p>
+    <h2 class="section-title">Пользователи CRM</h2>
+    <p class="section-text">
+      Управляй доступом сотрудников, ролями, активностью и паролями.
+    </p>
+  </div>
+
+  <a class="button button--primary" href="{{ url_for('users.create') }}">
+    + Новый пользователь
+  </a>
+</section>
+
+<section class="users-filter">
+  <form class="users-filter__form" method="get" action="{{ url_for('users.index') }}">
+    <label class="users-search">
+      <span>Поиск</span>
+      <input
+        type="search"
+        name="q"
+        value="{{ search_query or '' }}"
+        placeholder="Имя, email, роль..."
+      >
+    </label>
+
+    <button class="button button--ghost" type="submit">Найти</button>
+    <a class="button button--ghost" href="{{ url_for('users.index') }}">Сбросить</a>
+  </form>
+</section>
+
+{% if users %}
+  <section class="users-grid">
+    {% for user in users %}
+      <article class="user-card {% if not user.active %}user-card--inactive{% endif %}">
+        <div class="user-card__top">
+          <div class="user-card__avatar">
+            {{ user.name[:1] }}
+          </div>
+
+          <div>
+            <h3>{{ user.name }}</h3>
+            <p>{{ user.email }}</p>
+          </div>
+        </div>
+
+        <div class="user-card__meta">
+          <div>
+            <span>Роль</span>
+            <strong>
+              {% if user.role == "admin" %}
+                Администратор
+              {% else %}
+                Менеджер
+              {% endif %}
+            </strong>
+          </div>
+
+          <div>
+            <span>Статус</span>
+            <strong>
+              {% if user.active %}
+                Активен
+              {% else %}
+                Отключён
+              {% endif %}
+            </strong>
+          </div>
+
+          <div>
+            <span>Создан</span>
+            <strong>{{ user.created_at.strftime("%d.%m.%Y") }}</strong>
+          </div>
+        </div>
+
+        <form class="user-password-form" method="post" action="{{ url_for('users.reset_password', user_id=user.id) }}">
+          {{ action_form.csrf_token }}
+          <input type="hidden" name="user_id" value="{{ user.id }}">
+
+          <label>
+            <span>Новый пароль</span>
+            <input type="password" name="password" placeholder="Минимум 8 символов">
+          </label>
+
+          <button class="button button--ghost" type="submit">Сменить пароль</button>
+        </form>
+
+        <div class="user-card__actions">
+          <a class="button button--ghost" href="{{ url_for('users.edit', user_id=user.id) }}">
+            Редактировать
+          </a>
+
+          {% if user.active %}
+            <form method="post" action="{{ url_for('users.deactivate', user_id=user.id) }}">
+              {{ action_form.hidden_tag() }}
+              <button
+                class="button button--ghost user-card__danger"
+                type="submit"
+                {% if user.id == current_user.id %}disabled{% endif %}
+              >
+                Отключить
+              </button>
+            </form>
+          {% else %}
+            <form method="post" action="{{ url_for('users.activate', user_id=user.id) }}">
+              {{ action_form.hidden_tag() }}
+              <button class="button button--primary" type="submit">
+                Активировать
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+  {% include "partials/pagination.html" %}
+{% else %}
+  <section class="empty-state">
+    <div class="empty-state__icon">👤</div>
+    <h2 class="empty-state__title">Пользователи не найдены</h2>
+    <p class="empty-state__text">
+      Измени поиск или создай нового пользователя.
+    </p>
+
+    <a class="button button--primary empty-state__button" href="{{ url_for('users.create') }}">
+      + Новый пользователь
+    </a>
+  </section>
+{% endif %}
+{% endblock %}

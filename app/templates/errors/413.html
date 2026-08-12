@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Файл слишком большой — {{ crm_name }}</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/errors.css') }}">
+</head>
+<body class="error-page">
+  <main class="error-shell">
+    <section class="error-card">
+      <div class="error-code">413</div>
+
+      <p class="error-kicker">Файл слишком большой</p>
+
+      <h1>Файл слишком большой</h1>
+
+      <p>
+        Размер загружаемого файла превышает допустимый лимит.
+        Вернитесь назад и выберите файл меньшего размера.
+      </p>
+
+      <div class="error-actions">
+        <a href="{{ url_for('leads.list_leads') }}">Открыть заявки</a>
+        <a href="{{ url_for('dashboard.index') }}">На дашборд</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Мои задачи — {{ crm_name }}{% endblock %}
+{% block page_title %}Мои задачи{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tasks.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="tasks-head">
+  <div>
+    <p class="section-kicker">Центр задач</p>
+    <h2 class="section-title">Рабочий список задач</h2>
+    <p class="section-text">
+      Здесь собраны задачи по всем заявкам. Менеджер видит свои задачи,
+      администратор может смотреть весь список.
+    </p>
+  </div>
+
+  <a class="button button--primary" href="{{ url_for('leads.create_lead') }}">
+    + Новая заявка
+  </a>
+</section>
+
+<section class="tasks-metrics">
+  <article class="task-metric task-metric--accent">
+    <span>Открытые</span>
+    <strong>{{ stats.open_count }}</strong>
+  </article>
+
+  <article class="task-metric">
+    <span>На сегодня</span>
+    <strong>{{ stats.today_count }}</strong>
+  </article>
+
+  <article class="task-metric task-metric--danger">
+    <span>Просрочены</span>
+    <strong>{{ stats.overdue_count }}</strong>
+  </article>
+
+  <article class="task-metric">
+    <span>Выполнены</span>
+    <strong>{{ stats.completed_count }}</strong>
+  </article>
+</section>
+
+<section class="tasks-filter">
+  <form class="tasks-filter__form" method="get" action="{{ url_for('tasks.index') }}">
+    <label class="tasks-search">
+      <span>Поиск</span>
+      <input
+        type="search"
+        name="q"
+        value="{{ search_query or '' }}"
+        placeholder="Задача, заявка, клиент, компания..."
+      >
+    </label>
+
+    <label class="tasks-select">
+      <span>Статус</span>
+      <select name="status">
+        <option value="open" {% if status_filter == "open" %}selected{% endif %}>Открытые</option>
+        <option value="completed" {% if status_filter == "completed" %}selected{% endif %}>Выполненные</option>
+        <option value="all" {% if status_filter == "all" %}selected{% endif %}>Все</option>
+      </select>
+    </label>
+
+    {% if current_user.is_admin %}
+      <label class="tasks-select">
+        <span>Область</span>
+        <select name="scope">
+          <option value="mine" {% if scope_filter == "mine" %}selected{% endif %}>Мои</option>
+          <option value="all" {% if scope_filter == "all" %}selected{% endif %}>Все</option>
+          <option value="unassigned" {% if scope_filter == "unassigned" %}selected{% endif %}>Без ответственного</option>
+        </select>
+      </label>
+    {% endif %}
+
+    <button class="button button--ghost" type="submit">Применить</button>
+    <a class="button button--ghost" href="{{ url_for('tasks.index') }}">Сбросить</a>
+  </form>
+</section>
+
+{% if tasks %}
+  <section class="tasks-list">
+    {% for task in tasks %}
+      {% set is_overdue = task.due_at and not task.is_completed and task.due_at < now %}
+
+      <article class="task-row {% if task.is_completed %}task-row--done{% endif %} {% if is_overdue %}task-row--overdue{% endif %}">
+        <div class="task-row__main">
+          <div class="task-row__status">
+            {% if task.is_completed %}
+              <span class="task-status-pill task-status-pill--done">Выполнена</span>
+            {% elif is_overdue %}
+              <span class="task-status-pill task-status-pill--danger">Просрочена</span>
+            {% else %}
+              <span class="task-status-pill">Открыта</span>
+            {% endif %}
+          </div>
+
+          <div>
+            <h3>{{ task.title }}</h3>
+
+            {% if task.description %}
+              <p>{{ task.description }}</p>
+            {% else %}
+              <p class="muted-text">Описание задачи не добавлено.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="task-row__meta">
+          <a class="task-lead-link" href="{{ url_for('leads.detail', lead_id=task.lead.id) }}">
+            <span>Заявка #{{ task.lead.id }}</span>
+            <strong>{{ task.lead.title }}</strong>
+            <small>{{ task.lead.customer.full_name }}</small>
+          </a>
+
+          <div class="task-info-grid">
+            <div>
+              <span>Ответственный</span>
+              <strong>
+                {% if task.assigned_to %}
+                  {{ task.assigned_to.name }}
+                {% else %}
+                  Не назначен
+                {% endif %}
+              </strong>
+            </div>
+
+            <div>
+              <span>Срок</span>
+              <strong>
+                {% if task.due_at %}
+                  {{ task.due_at.strftime("%d.%m.%Y %H:%M") }}
+                {% else %}
+                  —
+                {% endif %}
+              </strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="task-row__actions">
+          {% if task.is_completed %}
+            <form method="post" action="{{ url_for('leads.reopen_task', lead_id=task.lead.id, task_id=task.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="button button--ghost" type="submit">Вернуть</button>
+            </form>
+          {% else %}
+            <form method="post" action="{{ url_for('leads.complete_task', lead_id=task.lead.id, task_id=task.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="button button--primary" type="submit">Выполнить</button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+  {% include "partials/pagination.html" %}
+{% else %}
+  <section class="empty-state">
+    <div class="empty-state__icon">✅</div>
+    <h2 class="empty-state__title">Задач не найдено</h2>
+    <p class="empty-state__text">
+      Под выбранные фильтры задач нет. Создай задачу внутри карточки заявки.
+    </p>
+
+    <a class="button button--primary empty-state__button" href="{{ url_for('leads.list_leads') }}">
+      Открыть заявки
+    </a>
+  </section>
+{% endif %}
+{% endblock %}

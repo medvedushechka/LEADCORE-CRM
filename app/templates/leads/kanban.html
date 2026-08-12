@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Канбан — {{ crm_name }}{% endblock %}
+{% block page_title %}Канбан заявок{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/leads.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="kanban-head">
+  <div>
+    <p class="section-kicker">Доска заявок</p>
+    <h2 class="section-title">Воронка заявок</h2>
+    <p class="section-text">
+      Перетаскивай карточки между статусами. CRM сразу сохранит новый этап заявки.
+    </p>
+  </div>
+
+  <div class="kanban-head__actions">
+    <a class="button button--ghost" href="{{ url_for('leads.list_leads') }}">Список</a>
+    <a class="button button--primary" href="{{ url_for('leads.create_lead') }}">+ Новая заявка</a>
+  </div>
+</section>
+
+<section class="kanban-board" data-kanban-board>
+  {% for status in statuses %}
+    {% set column_leads = leads_by_status.get(status.id, []) %}
+
+    <article
+      class="kanban-column"
+      data-status-id="{{ status.id }}"
+      data-status-title="{{ status.title }}"
+      style="--column-color: {{ status.color }};"
+    >
+      <header class="kanban-column__header">
+        <div>
+          <span class="kanban-column__dot"></span>
+          <h3>{{ status.title }}</h3>
+        </div>
+
+        <strong data-column-count>{{ column_leads|length }}</strong>
+      </header>
+
+      <div class="kanban-column__body" data-kanban-dropzone>
+        {% for lead in column_leads %}
+          <article
+            class="kanban-card"
+            draggable="true"
+            data-lead-id="{{ lead.id }}"
+            data-move-url="{{ url_for('leads.move_lead', lead_id=lead.id) }}"
+          >
+            <a class="kanban-card__link" href="{{ url_for('leads.detail', lead_id=lead.id) }}">
+              <span class="kanban-card__number">#{{ lead.id }}</span>
+              <h4>{{ lead.title }}</h4>
+
+              <div class="kanban-card__customer">
+                <strong>{{ lead.customer.full_name }}</strong>
+                <span>
+                  {% if lead.customer.company_name %}
+                    {{ lead.customer.company_name }}
+                  {% else %}
+                    Компания не указана
+                  {% endif %}
+                </span>
+              </div>
+
+              <div class="kanban-card__footer">
+                <span class="priority-badge priority-badge--{{ lead.priority }}">
+                  {% if lead.priority == "low" %}
+                    Низкий
+                  {% elif lead.priority == "high" %}
+                    Высокий
+                  {% elif lead.priority == "urgent" %}
+                    Срочный
+                  {% else %}
+                    Обычный
+                  {% endif %}
+                </span>
+
+                <span class="kanban-card__manager">
+                  {% if lead.assigned_to %}
+                    {{ lead.assigned_to.name }}
+                  {% else %}
+                    Не назначен
+                  {% endif %}
+                </span>
+              </div>
+            </a>
+          </article>
+        {% endfor %}
+      </div>
+    </article>
+  {% endfor %}
+
+  <article
+      class="kanban-column kanban-column--muted"
+      data-status-id="0"
+      data-status-title="Без статуса"
+      style="--column-color: #94a3b8;"
+    >
+      <header class="kanban-column__header">
+        <div>
+          <span class="kanban-column__dot"></span>
+          <h3>Без статуса</h3>
+        </div>
+
+        <strong data-column-count>{{ leads_without_status|length }}</strong>
+      </header>
+
+      <div class="kanban-column__body" data-kanban-dropzone>
+        {% for lead in leads_without_status %}
+          <article
+            class="kanban-card"
+            draggable="true"
+            data-lead-id="{{ lead.id }}"
+            data-move-url="{{ url_for('leads.move_lead', lead_id=lead.id) }}"
+          >
+            <a class="kanban-card__link" href="{{ url_for('leads.detail', lead_id=lead.id) }}">
+              <span class="kanban-card__number">#{{ lead.id }}</span>
+              <h4>{{ lead.title }}</h4>
+
+              <div class="kanban-card__customer">
+                <strong>{{ lead.customer.full_name }}</strong>
+                <span>Без статуса</span>
+              </div>
+            </a>
+          </article>
+        {% endfor %}
+      </div>
+    </article>
+</section>
+
+<div class="kanban-toast" data-kanban-toast aria-live="polite"></div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/kanban.js') }}"></script>
+{% endblock %}

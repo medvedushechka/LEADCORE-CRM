@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Поиск — {{ crm_name }}{% endblock %}
+{% block page_title %}Поиск{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/search.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="search-head">
+  <div>
+    <p class="section-kicker">Глобальный поиск</p>
+    <h2 class="section-title">Поиск по CRM</h2>
+
+    {% if query %}
+      <p class="section-text">
+        По запросу <strong>“{{ query }}”</strong> найдено результатов: {{ total_results }}.
+      </p>
+    {% else %}
+      <p class="section-text">
+        Введи имя клиента, телефон, компанию, номер заявки, задачу, комментарий или название файла.
+      </p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="search-panel">
+  <form class="search-page-form" method="get" action="{{ url_for('search.index') }}">
+    <input
+      type="search"
+      name="q"
+      value="{{ query }}"
+      placeholder="Например: Иван, +375, договор, ремонт..."
+      autofocus
+    >
+    <button class="button button--primary" type="submit">Искать</button>
+  </form>
+</section>
+
+{% if query %}
+  {% if total_results %}
+    <section class="search-layout">
+      <article class="search-card">
+        <div class="search-card__header">
+          <h3>Заявки</h3>
+          <span>{{ results.leads|length }}</span>
+        </div>
+
+        {% if results.leads %}
+          <div class="search-list">
+            {% for lead in results.leads %}
+              <a class="search-result" href="{{ url_for('leads.detail', lead_id=lead.id) }}">
+                <span>
+                  Заявка #{{ lead.id }}
+                  {% if lead.is_archived %} · Архив{% endif %}
+                </span>
+                <strong>{{ lead.title }}</strong>
+                <small>
+                  {{ lead.customer.full_name }}
+                  {% if lead.customer.company_name %}
+                    · {{ lead.customer.company_name }}
+                  {% endif %}
+                </small>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="muted-text">Совпадений нет.</p>
+        {% endif %}
+      </article>
+
+      <article class="search-card">
+        <div class="search-card__header">
+          <h3>Клиенты</h3>
+          <span>{{ results.customers|length }}</span>
+        </div>
+
+        {% if results.customers %}
+          <div class="search-list">
+            {% for customer in results.customers %}
+              <a class="search-result" href="{{ url_for('customers.detail', customer_id=customer.id) }}">
+                <span>Клиент #{{ customer.id }}</span>
+                <strong>{{ customer.full_name }}</strong>
+                <small>
+                  {{ customer.company_name or "Компания не указана" }}
+                  {% if customer.phone %}
+                    · {{ customer.phone }}
+                  {% endif %}
+                </small>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="muted-text">Совпадений нет.</p>
+        {% endif %}
+      </article>
+
+      <article class="search-card">
+        <div class="search-card__header">
+          <h3>Задачи</h3>
+          <span>{{ results.tasks|length }}</span>
+        </div>
+
+        {% if results.tasks %}
+          <div class="search-list">
+            {% for task in results.tasks %}
+              <a class="search-result" href="{{ url_for('leads.detail', lead_id=task.lead.id) }}">
+                <span>
+                  {% if task.is_completed %}
+                    Выполнена
+                  {% else %}
+                    Открыта
+                  {% endif %}
+                  · заявка #{{ task.lead.id }}
+                </span>
+
+                <strong>{{ task.title }}</strong>
+                <small>{{ task.lead.title }}</small>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="muted-text">Совпадений нет.</p>
+        {% endif %}
+      </article>
+
+      <article class="search-card">
+        <div class="search-card__header">
+          <h3>Комментарии</h3>
+          <span>{{ results.comments|length }}</span>
+        </div>
+
+        {% if results.comments %}
+          <div class="search-list">
+            {% for comment in results.comments %}
+              <a class="search-result" href="{{ url_for('leads.detail', lead_id=comment.lead.id) }}">
+                <span>
+                  Комментарий · заявка #{{ comment.lead.id }}
+                </span>
+
+                <strong>{{ comment.lead.title }}</strong>
+                <small>{{ comment.body[:160] }}</small>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="muted-text">Совпадений нет.</p>
+        {% endif %}
+      </article>
+
+      <article class="search-card search-card--wide">
+        <div class="search-card__header">
+          <h3>Вложения</h3>
+          <span>{{ results.attachments|length }}</span>
+        </div>
+
+        {% if results.attachments %}
+          <div class="search-list">
+            {% for attachment in results.attachments %}
+              <a
+                class="search-result"
+                href="{{ url_for('leads.detail', lead_id=attachment.lead.id) }}"
+              >
+                <span>
+                  Файл · заявка #{{ attachment.lead.id }}
+                </span>
+
+                <strong>{{ attachment.original_filename }}</strong>
+                <small>
+                  {{ attachment.lead.title }}
+                  · {{ attachment.size_label }}
+                </small>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="muted-text">Совпадений нет.</p>
+        {% endif %}
+      </article>
+    </section>
+  {% else %}
+    <section class="empty-state">
+      <div class="empty-state__icon">🔎</div>
+      <h2 class="empty-state__title">Ничего не найдено</h2>
+      <p class="empty-state__text">
+        Попробуй изменить запрос: искать по имени, телефону, компании, названию заявки или файлу.
+      </p>
+    </section>
+  {% endif %}
+{% endif %}
+{% endblock %}

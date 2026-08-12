@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Бэкапы — {{ crm_name }}{% endblock %}
+{% block page_title %}Бэкапы{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/backups.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="backups-hero">
+  <div>
+    <p class="section-kicker">Резервное копирование</p>
+    <h2 class="backups-hero__title">Резервные копии CRM</h2>
+    <p class="backups-hero__text">
+      Создавайте ZIP-бэкапы базы данных и загруженных файлов.
+      Это защищает CRM от случайной потери данных и упрощает перенос на другой сервер.
+    </p>
+  </div>
+
+  <form method="post" action="{{ url_for('backups.create') }}">
+    {{ action_form.hidden_tag() }}
+    <button class="button button--primary" type="submit">Создать бэкап</button>
+  </form>
+</section>
+
+<section class="backup-info-grid">
+  <article class="backup-info-card">
+    <span>Что входит</span>
+    <strong>База + uploads</strong>
+    <p>В архив попадает SQLite-база и папка с вложениями заявок.</p>
+  </article>
+
+  <article class="backup-info-card">
+    <span>Формат</span>
+    <strong>ZIP</strong>
+    <p>Архив можно скачать и сохранить локально или на сервере.</p>
+  </article>
+
+  <article class="backup-info-card">
+    <span>Доступ</span>
+    <strong>Только админ</strong>
+    <p>Менеджеры не видят раздел резервных копий.</p>
+  </article>
+</section>
+
+<section class="backups-card">
+  <div class="backups-card__header">
+    <div>
+      <h3>Созданные бэкапы</h3>
+      <p>Скачивайте нужные архивы и удаляйте старые, если они больше не нужны.</p>
+    </div>
+  </div>
+
+  {% if backups %}
+    <div class="backup-list">
+      {% for backup in backups %}
+        <article class="backup-item">
+          <div class="backup-item__icon">ZIP</div>
+
+          <div class="backup-item__content">
+            <strong>{{ backup.filename }}</strong>
+            <span>
+              {{ backup.size_label }}
+              · создан {{ backup.created_at.strftime("%d.%m.%Y %H:%M") }}
+            </span>
+          </div>
+
+          <div class="backup-item__actions">
+            <a
+              class="button button--primary"
+              href="{{ url_for('backups.download', filename=backup.filename) }}"
+            >
+              Скачать
+            </a>
+
+            <form method="post" action="{{ url_for('backups.delete', filename=backup.filename) }}">
+              {{ action_form.hidden_tag() }}
+              <button class="button button--ghost backup-delete-button" type="submit">
+                Удалить
+              </button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="empty-state">
+      <div class="empty-state__icon">🗄️</div>
+      <h2 class="empty-state__title">Бэкапов пока нет</h2>
+      <p class="empty-state__text">
+        Нажмите “Создать бэкап”, чтобы сохранить текущую базу и файлы CRM.
+      </p>
+    </section>
+  {% endif %}
+</section>
+{% endblock %}

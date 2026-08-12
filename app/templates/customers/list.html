@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Клиенты — {{ crm_name }}{% endblock %}
+{% block page_title %}Клиенты{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/customers.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="customers-head">
+  <div>
+    <p class="section-kicker">Клиентская база</p>
+    <h2 class="section-title">Клиентская база</h2>
+    <p class="section-text">
+      Здесь собираются клиенты, которые появляются вместе с заявками.
+      По каждому клиенту можно открыть историю обращений.
+    </p>
+  </div>
+
+  <div class="toolbar-actions">
+    <a
+      class="button button--ghost"
+      href="{{ url_for('customers.export_customers_csv', q=search_query) }}"
+    >
+      Экспорт CSV
+    </a>
+
+    <a class="button button--primary" href="{{ url_for('leads.create_lead') }}">
+      + Новая заявка
+    </a>
+  </div>
+</section>
+
+<section class="customers-filter">
+  <form class="customers-filter__form" method="get" action="{{ url_for('customers.list_customers') }}">
+    <label class="customers-search">
+      <span>Поиск клиента</span>
+      <input
+        type="search"
+        name="q"
+        value="{{ search_query or '' }}"
+        placeholder="Имя, компания, телефон, email..."
+      >
+    </label>
+
+    <button class="button button--ghost" type="submit">Найти</button>
+    <a class="button button--ghost" href="{{ url_for('customers.list_customers') }}">Сбросить</a>
+  </form>
+</section>
+
+{% if customers %}
+  <section class="customers-grid">
+    {% for customer in customers %}
+      <article class="customer-card">
+        <a class="customer-card__link" href="{{ url_for('customers.detail', customer_id=customer.id) }}">
+          <div class="customer-card__top">
+            <div class="customer-card__avatar">
+              {{ customer.full_name[:1] }}
+            </div>
+
+            <div>
+              <h3>{{ customer.full_name }}</h3>
+              <p>
+                {% if customer.company_name %}
+                  {{ customer.company_name }}
+                {% else %}
+                  Компания не указана
+                {% endif %}
+              </p>
+            </div>
+          </div>
+
+          <div class="customer-card__contacts">
+            <div>
+              <span>Телефон</span>
+              <strong>{{ customer.phone or "—" }}</strong>
+            </div>
+
+            <div>
+              <span>Email</span>
+              <strong>{{ customer.email or "—" }}</strong>
+            </div>
+          </div>
+
+          <div class="customer-card__footer">
+            <span>
+              Заявок:
+              <strong>{{ customer.leads.count() }}</strong>
+            </span>
+
+            <small>
+              Создан {{ customer.created_at.strftime("%d.%m.%Y") }}
+            </small>
+          </div>
+        </a>
+      </article>
+    {% endfor %}
+  </section>
+  {% include "partials/pagination.html" %}
+{% else %}
+  <section class="empty-state">
+    <div class="empty-state__icon">👥</div>
+    <h2 class="empty-state__title">Клиентов пока нет</h2>
+    <p class="empty-state__text">
+      Клиент появится автоматически, когда ты создашь первую заявку.
+    </p>
+
+    <a class="button button--primary empty-state__button" href="{{ url_for('leads.create_lead') }}">
+      + Создать заявку
+    </a>
+  </section>
+{% endif %}
+{% endblock %}

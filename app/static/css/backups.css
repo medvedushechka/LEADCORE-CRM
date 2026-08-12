@@ -1,0 +1,211 @@
+.backups-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 18px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at top left, rgba(52, 211, 153, 0.16), transparent 28rem),
+    radial-gradient(circle at 90% 80%, rgba(96, 165, 250, 0.12), transparent 24rem),
+    rgba(18, 24, 36, 0.78);
+  box-shadow: var(--shadow);
+}
+
+.backups-hero__title {
+  max-width: 820px;
+  margin: 8px 0 0;
+  font-size: clamp(42px, 5.5vw, 78px);
+  line-height: 0.92;
+  letter-spacing: -0.095em;
+}
+
+.backups-hero__text {
+  max-width: 720px;
+  margin: 18px 0 0;
+  color: var(--text-muted);
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.backups-hero form {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.backups-hero .button {
+  border: 0;
+  cursor: pointer;
+}
+
+.backup-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.backup-info-card {
+  min-height: 138px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(circle at top right, rgba(52, 211, 153, 0.08), transparent 14rem),
+    rgba(18, 24, 36, 0.72);
+}
+
+.backup-info-card span {
+  display: block;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.backup-info-card strong {
+  display: block;
+  margin-top: 14px;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+.backup-info-card p {
+  margin: 12px 0 0;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.backups-card {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at top right, rgba(52, 211, 153, 0.06), transparent 22rem),
+    rgba(18, 24, 36, 0.72);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.18);
+}
+
+.backups-card__header {
+  margin-bottom: 18px;
+}
+
+.backups-card__header h3 {
+  margin: 0;
+  font-size: 24px;
+  letter-spacing: -0.05em;
+}
+
+.backups-card__header p {
+  margin: 7px 0 0;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.backup-list {
+  display: grid;
+  gap: 12px;
+}
+
+.backup-item {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.backup-item__icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  color: #06130f;
+  font-size: 13px;
+  font-weight: 950;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--accent), #93c5fd);
+  box-shadow: 0 18px 46px rgba(52, 211, 153, 0.18);
+}
+
+.backup-item__content {
+  min-width: 0;
+}
+
+.backup-item__content strong,
+.backup-item__content span {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.backup-item__content strong {
+  line-height: 1.25;
+}
+
+.backup-item__content span {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.backup-item__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.backup-item__actions form {
+  margin: 0;
+}
+
+.backup-item__actions .button {
+  border: 0;
+  cursor: pointer;
+}
+
+.backup-delete-button {
+  color: #fecdd3;
+  border: 1px solid rgba(251, 113, 133, 0.28) !important;
+  background: rgba(251, 113, 133, 0.06);
+}
+
+.backup-delete-button:hover {
+  border-color: rgba(251, 113, 133, 0.48) !important;
+  background: rgba(251, 113, 133, 0.1);
+}
+
+@media (max-width: 980px) {
+  .backups-hero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .backup-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .backup-item {
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+
+  .backup-item__actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .backups-hero form,
+  .backups-hero .button,
+  .backup-item__actions,
+  .backup-item__actions .button,
+  .backup-item__actions form {
+    width: 100%;
+  }
+}

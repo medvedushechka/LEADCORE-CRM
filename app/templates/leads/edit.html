@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Редактировать заявку #{{ lead.id }} — {{ crm_name }}{% endblock %}
+{% block page_title %}Редактировать заявку #{{ lead.id }}{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/leads.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="form-layout">
+  <div class="form-intro">
+    <p class="section-kicker">Редактирование заявки</p>
+    <h2 class="section-title">Редактирование заявки</h2>
+    <p class="section-text">
+      Измени данные заявки, клиента, статус, источник, бюджет или ответственного.
+      После сохранения изменения попадут в историю действий.
+    </p>
+
+    <div class="intro-card">
+      <strong>Заявка #{{ lead.id }}</strong>
+      <span>{{ lead.title }}</span>
+    </div>
+  </div>
+
+  <form class="lead-form" method="post" action="{{ url_for('leads.edit_lead', lead_id=lead.id) }}" novalidate>
+    {{ form.hidden_tag() }}
+
+    {% if form.errors %}
+      <section class="form-error-panel">
+        <strong>Изменения не сохранены</strong>
+        <p>Проверь поля ниже. Форма содержит ошибки:</p>
+
+        <ul>
+          {% for field_name, errors in form.errors.items() %}
+            {% for error in errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    <section class="form-card">
+      <div class="form-card__header">
+        <h3>Заявка</h3>
+        <p>Основная информация об обращении.</p>
+      </div>
+
+      <div class="form-grid">
+        <label class="form-field form-field--wide">
+          <span class="form-field__label">{{ form.title.label.text }}</span>
+          {{ form.title(class="form-field__input", placeholder="Например: Нужно рассчитать ремонт оборудования") }}
+          {% for error in form.title.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ form.status_id.label.text }}</span>
+          {{ form.status_id(class="form-field__input") }}
+          {% for error in form.status_id.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ form.source_id.label.text }}</span>
+          {{ form.source_id(class="form-field__input") }}
+          {% for error in form.source_id.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ form.priority.label.text }}</span>
+          {{ form.priority(class="form-field__input") }}
+          {% for error in form.priority.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ form.budget_amount.label.text }}</span>
+          {{ form.budget_amount(class="form-field__input", placeholder="Например: 1500") }}
+          {% for error in form.budget_amount.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="form-field form-field--wide">
+          <span class="form-field__label">{{ form.assigned_to_id.label.text }}</span>
+          {{ form.assigned_to_id(class="form-field__input") }}
+          {% for error in form.assigned_to_id.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="form-field form-field--wide">
+          <span class="form-field__label">{{ form.description.label.text }}</span>
+          {{ form.description(class="form-field__input form-field__textarea", placeholder="Кратко опиши, что нужно клиенту") }}
+          {% for error in form.description.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+      </div>
+    </section>
+
+    <section class="form-card">
+      <div class="form-card__header">
+        <h3>Клиент</h3>
+        <p>Контакты и данные компании.</p>
+      </div>
+
+      <div class="form-grid">
+        <label class="form-field form-field--wide">
+          <span class="form-field__label">{{ form.customer_full_name.label.text }}</span>
+          {{ form.customer_full_name(class="form-field__input", placeholder="Например: Алексей Иванов") }}
+          {% for error in form.customer_full_name.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ form.customer_phone.label.text }}</span>
+          {{ form.customer_phone(class="form-field__input", placeholder="+375 29 000-00-00") }}
+          {% for error in form.customer_phone.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ form.customer_email.label.text }}</span>
+          {{ form.customer_email(class="form-field__input", placeholder="client@example.com") }}
+          {% for error in form.customer_email.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ form.customer_company_name.label.text }}</span>
+          {{ form.customer_company_name(class="form-field__input", placeholder="ООО Компания") }}
+          {% for error in form.customer_company_name.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ form.customer_position.label.text }}</span>
+          {{ form.customer_position(class="form-field__input", placeholder="Директор / менеджер / инженер") }}
+          {% for error in form.customer_position.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="form-field form-field--wide">
+          <span class="form-field__label">{{ form.customer_notes.label.text }}</span>
+          {{ form.customer_notes(class="form-field__input form-field__textarea", placeholder="Дополнительные заметки по клиенту") }}
+          {% for error in form.customer_notes.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <a class="button button--ghost" href="{{ url_for('leads.detail', lead_id=lead.id) }}">Отмена</a>
+      {{ form.submit(class="button button--primary") }}
+    </div>
+  </form>
+</section>
+{% endblock %}

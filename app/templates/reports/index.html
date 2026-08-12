@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block title %}Отчёты — {{ crm_name }}{% endblock %}
+{% block page_title %}Отчёты{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="reports-head">
+  <div>
+    <p class="section-kicker">Бизнес-отчёты</p>
+    <h2 class="section-title">Отчёты по CRM</h2>
+    <p class="section-text">
+      Сводка по заявкам, источникам, статусам, менеджерам и клиентам за выбранный период.
+    </p>
+  </div>
+
+  <div class="reports-periods">
+    {% for days in available_days %}
+      <a
+        class="reports-period {% if selected_days == days %}reports-period--active{% endif %}"
+        href="{{ url_for('reports.index', days=days) }}"
+      >
+        {{ days }} дн.
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="reports-summary">
+  <article class="report-metric report-metric--accent">
+    <span>Заявок за период</span>
+    <strong>{{ data.summary.period_leads }}</strong>
+    <small>Всего в CRM: {{ data.summary.total_leads }}</small>
+  </article>
+
+  <article class="report-metric">
+    <span>Открытые заявки</span>
+    <strong>{{ data.summary.open_leads }}</strong>
+    <small>Требуют обработки</small>
+  </article>
+
+  <article class="report-metric">
+    <span>Успешно закрыто</span>
+    <strong>{{ data.summary.won_leads }}</strong>
+    <small>Финальный статус «Успешно» за период</small>
+  </article>
+
+  <article class="report-metric">
+    <span>Потеряно</span>
+    <strong>{{ data.summary.lost_leads }}</strong>
+    <small>Финальный статус «Потеряно» за период</small>
+  </article>
+
+  <article class="report-metric">
+    <span>Конверсия</span>
+    <strong>{{ data.summary.conversion_rate }}%</strong>
+    <small>По закрытым заявкам</small>
+  </article>
+
+  <article class="report-metric">
+    <span>Бюджет</span>
+    <strong>{{ data.summary.total_budget }}</strong>
+    <small>Сумма бюджетов заявок</small>
+  </article>
+
+  <article class="report-metric">
+    <span>Открытые задачи</span>
+    <strong>{{ data.summary.open_tasks }}</strong>
+    <small>По всей CRM</small>
+  </article>
+
+  <article class="report-metric report-metric--danger">
+    <span>Просроченные</span>
+    <strong>{{ data.summary.overdue_tasks }}</strong>
+    <small>Задачи с истёкшим сроком</small>
+  </article>
+</section>
+
+<section class="reports-grid">
+  <article class="report-card report-card--wide">
+    <div class="report-card__header">
+      <div>
+        <h3>Динамика заявок</h3>
+        <p>Количество новых заявок по дням.</p>
+      </div>
+    </div>
+
+    <div class="report-daily-chart {% if selected_days > 90 %}report-daily-chart--dense{% endif %}">
+      {% for item in data.daily_stats %}
+        <div class="report-daily-chart__item">
+          <div class="report-daily-chart__bar-wrap">
+            <span
+              class="report-daily-chart__bar"
+              style="height: {{ item.height }}%;"
+              title="{{ item.label }}: {{ item.count }}"
+            ></span>
+          </div>
+
+          {% if selected_days <= 30 or loop.index0 % 7 == 0 %}
+            <small>{{ item.label }}</small>
+          {% else %}
+            <small></small>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="report-card">
+    <div class="report-card__header">
+      <div>
+        <h3>Статусы</h3>
+        <p>Распределение заявок по этапам.</p>
+      </div>
+    </div>
+
+    <div class="report-stat-list">
+      {% for item in data.status_stats %}
+        <div class="report-stat-row" style="--row-color: {{ item.color }};">
+          <div class="report-stat-row__top">
+            <span>{{ item.title }}</span>
+            <strong>{{ item.count }}</strong>
+          </div>
+
+          <div class="report-stat-row__track">
+            <span style="width: {{ item.percent }}%;"></span>
+          </div>
+
+          <small>
+            {{ item.percent }}%
+            {% if item.is_final %}
+              · финальный
+            {% endif %}
+          </small>
+        </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="report-card">
+    <div class="report-card__header">
+      <div>
+        <h3>Источники</h3>
+        <p>Какие каналы дают обращения.</p>
+      </div>
+    </div>
+
+    {% if data.source_stats %}
+      <div class="report-source-list">
+        {% for item in data.source_stats %}
+          <div class="report-source-row" style="--row-color: {{ item.color }};">
+            <span class="report-source-row__dot"></span>
+
+            <div>
+              <strong>{{ item.title }}</strong>
+              <small>{{ item.count }} заявок · {{ item.percent }}%</small>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted-text">Источников за период нет.</p>
+    {% endif %}
+  </article>
+
+  <article class="report-card">
+    <div class="report-card__header">
+      <div>
+        <h3>Приоритеты</h3>
+        <p>Нагрузка по срочности заявок.</p>
+      </div>
+    </div>
+
+    <div class="report-priority-grid">
+      {% for item in data.priority_stats %}
+        <div class="report-priority report-priority--{{ item.key }}">
+          <span>{{ item.title }}</span>
+          <strong>{{ item.count }}</strong>
+          <small>{{ item.percent }}%</small>
+        </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="report-card report-card--wide">
+    <div class="report-card__header">
+      <div>
+        <h3>Менеджеры</h3>
+        <p>Заявки, открытые задачи и просрочки по сотрудникам.</p>
+      </div>
+    </div>
+
+    {% if data.manager_stats %}
+      <div class="manager-table">
+        <div class="manager-table__head">
+          <span>Сотрудник</span>
+          <span>Роль</span>
+          <span>Заявок за период</span>
+          <span>Открытых заявок</span>
+          <span>Открытых задач</span>
+          <span>Просрочено</span>
+        </div>
+
+        {% for manager in data.manager_stats %}
+          <div class="manager-table__row">
+            <div>
+              <strong>{{ manager.name }}</strong>
+              <small>{{ manager.email }}</small>
+            </div>
+
+            <span>
+              {% if manager.role == "admin" %}
+                Администратор
+              {% else %}
+                Менеджер
+              {% endif %}
+            </span>
+
+            <span>{{ manager.assigned_leads }}</span>
+            <span>{{ manager.open_leads }}</span>
+            <span>{{ manager.open_tasks }}</span>
+            <span class="{% if manager.overdue_tasks > 0 %}manager-table__danger{% endif %}">
+              {{ manager.overdue_tasks }}
+            </span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted-text">Пользователей нет.</p>
+    {% endif %}
+  </article>
+
+  <article class="report-card report-card--wide">
+    <div class="report-card__header">
+      <div>
+        <h3>Топ клиентов</h3>
+        <p>Клиенты с наибольшим количеством заявок за период.</p>
+      </div>
+    </div>
+
+    {% if data.top_customers %}
+      <div class="top-customers">
+        {% for customer in data.top_customers %}
+          <a class="top-customer" href="{{ url_for('customers.detail', customer_id=customer.id) }}">
+            <div>
+              <strong>{{ customer.full_name }}</strong>
+              <span>{{ customer.company_name or "Компания не указана" }}</span>
+            </div>
+
+            <div>
+              <small>Заявок</small>
+              <b>{{ customer.lead_count }}</b>
+            </div>
+
+            <div>
+              <small>Бюджет</small>
+              <b>{{ customer.budget_sum }}</b>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted-text">Клиентов с заявками за период нет.</p>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

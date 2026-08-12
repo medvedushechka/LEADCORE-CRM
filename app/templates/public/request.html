@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Оставить заявку — {{ crm_company_name }}</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/public.css') }}">
+</head>
+<body class="public-page">
+  <main class="public-shell">
+    <section class="public-hero">
+      <div class="public-hero__badge">{{ crm_company_name }}</div>
+
+      <h1 class="public-hero__title">
+        Оставьте заявку — мы свяжемся с вами.
+      </h1>
+
+      <p class="public-hero__text">
+        Опишите задачу, вопрос или проект. Заявка попадёт в CRM,
+        менеджер увидит её в воронке и сможет быстро обработать.
+      </p>
+
+      <div class="public-hero__features">
+        <article>
+          <strong>01</strong>
+          <span>Заявка сразу попадает в систему.</span>
+        </article>
+
+        <article>
+          <strong>02</strong>
+          <span>Менеджер видит контакты и описание.</span>
+        </article>
+
+        <article>
+          <strong>03</strong>
+          <span>Обращение не теряется в переписках.</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="public-card">
+      <div class="public-card__header">
+        <div class="public-card__logo">LC</div>
+
+        <div>
+          <p>{{ crm_name }}</p>
+          <h2>Новая заявка</h2>
+        </div>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <section class="public-error">
+            <strong>Уведомление</strong>
+
+            <ul>
+              {% for category, message in messages %}
+                <li>{{ message }}</li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endif %}
+      {% endwith %}
+
+      <form class="public-form" method="post" action="{{ url_for('public.request_form') }}" novalidate>
+        {{ form.hidden_tag() }}
+
+        {% if form.errors %}
+          <section class="public-error">
+            <strong>Проверьте форму</strong>
+
+            <ul>
+              {% for field_name, errors in form.errors.items() %}
+                {% if field_name not in ["csrf_token", "bot_guard", "form_started_at"] %}
+                  {% for error in errors %}
+                    <li>{{ error }}</li>
+                  {% endfor %}
+                {% endif %}
+              {% endfor %}
+            </ul>
+          </section>
+        {% endif %}
+
+        <label class="public-field">
+          <span>{{ form.full_name.label.text }}</span>
+          {{ form.full_name(class="public-field__input", placeholder="Например: Иван Петров") }}
+
+          {% for error in form.full_name.errors %}
+            <small>{{ error }}</small>
+          {% endfor %}
+        </label>
+
+        <label class="public-field">
+          <span>{{ form.phone.label.text }}</span>
+          {{ form.phone(class="public-field__input", placeholder="+375 29 000-00-00") }}
+
+          {% for error in form.phone.errors %}
+            <small>{{ error }}</small>
+          {% endfor %}
+        </label>
+
+        <label class="public-field">
+          <span>{{ form.email.label.text }}</span>
+          {{ form.email(class="public-field__input", placeholder="client@example.com") }}
+
+          {% for error in form.email.errors %}
+            <small>{{ error }}</small>
+          {% endfor %}
+        </label>
+
+        <label class="public-field">
+          <span>{{ form.company_name.label.text }}</span>
+          {{ form.company_name(class="public-field__input", placeholder="ООО Компания") }}
+
+          {% for error in form.company_name.errors %}
+            <small>{{ error }}</small>
+          {% endfor %}
+        </label>
+
+        <label class="public-field public-field--wide">
+          <span>{{ form.title.label.text }}</span>
+          {{ form.title(class="public-field__input", placeholder="Например: Нужно рассчитать ремонт оборудования") }}
+
+          {% for error in form.title.errors %}
+            <small>{{ error }}</small>
+          {% endfor %}
+        </label>
+
+        <label class="public-field public-field--wide">
+          <span>{{ form.description.label.text }}</span>
+          {{ form.description(class="public-field__input public-field__textarea", placeholder="Кратко опишите задачу, сроки, пожелания или вопрос") }}
+
+          {% for error in form.description.errors %}
+            <small>{{ error }}</small>
+          {% endfor %}
+        </label>
+
+        {{ form.submit(class="public-submit") }}
+      </form>
+    </section>
+  </main>
+</body>
+</html>

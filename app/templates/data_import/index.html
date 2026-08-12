@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Импорт CSV — {{ crm_name }}{% endblock %}
+{% block page_title %}Импорт CSV{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/import.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="import-hero">
+  <div>
+    <p class="section-kicker">Импорт CSV</p>
+    <h2 class="import-hero__title">Импорт клиентов и заявок</h2>
+    <p class="import-hero__text">
+      Загрузите CSV-файл, чтобы быстро перенести данные из Excel, Google Sheets
+      или старой CRM. Поддерживаются запятая, точка с запятой, вертикальная черта и табуляция.
+    </p>
+  </div>
+
+  <div class="import-hero__actions">
+    <a class="button button--ghost" href="{{ url_for('data_import.customers_template') }}">
+      Скачать шаблон клиентов
+    </a>
+
+    <a class="button button--ghost" href="{{ url_for('data_import.leads_template') }}">
+      Скачать шаблон заявок
+    </a>
+  </div>
+</section>
+
+<section class="import-layout">
+  <article class="import-card">
+    <div class="import-card__header">
+      <div>
+        <h3>Загрузить CSV</h3>
+        <p>Максимум 1000 строк за один импорт.</p>
+      </div>
+    </div>
+
+    <form
+      class="import-form"
+      method="post"
+      enctype="multipart/form-data"
+      action="{{ url_for('data_import.index') }}"
+      novalidate
+    >
+      {{ form.hidden_tag() }}
+
+      {% if form.errors %}
+        <section class="import-error">
+          <strong>Файл не импортирован</strong>
+
+          <ul>
+            {% for field_name, errors in form.errors.items() %}
+              {% for error in errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+
+      <label class="form-field">
+        <span class="form-field__label">{{ form.import_type.label.text }}</span>
+        {{ form.import_type(class="form-field__input") }}
+      </label>
+
+      <label class="import-file">
+        <span>{{ form.file.label.text }}</span>
+        {{ form.file(class="import-file__input", accept=".csv,text/csv") }}
+        <small>Файл должен быть в формате CSV. Лучше сохранять из Excel как CSV UTF-8.</small>
+      </label>
+
+      {{ form.submit(class="button button--primary") }}
+    </form>
+  </article>
+
+  <aside class="import-help">
+    <article>
+      <h3>Быстрый старт</h3>
+      <p>
+        Скачайте готовый шаблон, заполните строки в Excel или Google Sheets,
+        сохраните файл как CSV и загрузите обратно в CRM.
+      </p>
+
+      <div class="import-template-actions">
+        <a href="{{ url_for('data_import.customers_template') }}">Шаблон клиентов</a>
+        <a href="{{ url_for('data_import.leads_template') }}">Шаблон заявок</a>
+      </div>
+    </article>
+
+    <article>
+      <h3>CSV клиентов</h3>
+      <p>Поддерживаемые колонки:</p>
+
+      <code>Имя;Телефон;Email;Компания;Должность;Заметки</code>
+    </article>
+
+    <article>
+      <h3>CSV заявок</h3>
+      <p>Поддерживаемые колонки:</p>
+
+      <code>Тема;Описание;Клиент;Телефон;Email;Компания;Бюджет;Приоритет;Статус;Источник;Ответственный</code>
+    </article>
+
+    <article>
+      <h3>Как ищутся дубли</h3>
+      <p>
+        Клиент считается существующим, если совпал email или телефон.
+        Пустые поля у существующего клиента будут дополнены.
+      </p>
+    </article>
+  </aside>
+</section>
+
+{% if result %}
+  <section class="import-result">
+    <div class="import-result__header">
+      <div>
+        <p class="section-kicker">Результат импорта</p>
+        <h3>Результат импорта</h3>
+      </div>
+    </div>
+
+    <div class="import-result__metrics">
+      <article>
+        <span>Строк обработано</span>
+        <strong>{{ result.rows_seen }}</strong>
+      </article>
+
+      <article>
+        <span>Создано</span>
+        <strong>{{ result.created }}</strong>
+      </article>
+
+      <article>
+        <span>Обновлено</span>
+        <strong>{{ result.updated }}</strong>
+      </article>
+
+      <article>
+        <span>Пропущено</span>
+        <strong>{{ result.skipped }}</strong>
+      </article>
+
+      <article class="{% if result.errors %}import-result__danger{% endif %}">
+        <span>Ошибки</span>
+        <strong>{{ result.errors|length }}</strong>
+      </article>
+    </div>
+
+    {% if result.errors %}
+      <section class="import-messages import-messages--danger">
+        <h4>Ошибки</h4>
+
+        <ul>
+          {% for error in result.errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    {% if result.warnings %}
+      <section class="import-messages">
+        <h4>Предупреждения</h4>
+
+        <ul>
+          {% for warning in result.warnings %}
+            <li>{{ warning }}</li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    <div class="import-result__actions">
+      {% if result.import_type == "customers" %}
+        <a class="button button--primary" href="{{ url_for('customers.list_customers') }}">Открыть клиентов</a>
+      {% else %}
+        <a class="button button--primary" href="{{ url_for('leads.list_leads') }}">Открыть заявки</a>
+      {% endif %}
+
+      <a class="button button--ghost" href="{{ url_for('data_import.index') }}">Импортировать ещё</a>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Редактировать клиента — {{ crm_name }}{% endblock %}
+{% block page_title %}Редактировать клиента #{{ customer.id }}{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/customers.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="customer-edit-layout">
+  <aside class="customer-edit-intro">
+    <p class="section-kicker">Редактирование клиента</p>
+    <h2 class="section-title">Данные клиента</h2>
+    <p class="section-text">
+      Измени имя, контакты, компанию, должность и заметки.
+      Эти данные будут видны во всех заявках клиента.
+    </p>
+
+    <div class="customer-edit-card">
+      <strong>{{ customer.full_name }}</strong>
+      <span>{{ customer.company_name or "Компания не указана" }}</span>
+    </div>
+  </aside>
+
+  <form class="customer-edit-form" method="post" action="{{ url_for('customers.edit', customer_id=customer.id) }}" novalidate>
+    {{ form.hidden_tag() }}
+
+    {% if form.errors %}
+      <section class="customer-error-panel">
+        <strong>Клиент не обновлён</strong>
+        <p>Проверь поля ниже. Форма содержит ошибки:</p>
+
+        <ul>
+          {% for field_name, errors in form.errors.items() %}
+            {% for error in errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    <section class="customer-form-card">
+      <div class="customer-form-card__header">
+        <h3>Контактные данные</h3>
+        <p>Основная информация о клиенте.</p>
+      </div>
+
+      <div class="customer-form-grid">
+        <label class="form-field customer-form-grid__wide">
+          <span class="form-field__label">{{ form.full_name.label.text }}</span>
+          {{ form.full_name(class="form-field__input", placeholder="Например: Иван Петров") }}
+
+          {% for error in form.full_name.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ form.phone.label.text }}</span>
+          {{ form.phone(class="form-field__input", placeholder="+375 29 000-00-00") }}
+
+          {% for error in form.phone.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ form.email.label.text }}</span>
+          {{ form.email(class="form-field__input", placeholder="client@example.com") }}
+
+          {% for error in form.email.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ form.company_name.label.text }}</span>
+          {{ form.company_name(class="form-field__input", placeholder="ООО Компания") }}
+
+          {% for error in form.company_name.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ form.position.label.text }}</span>
+          {{ form.position(class="form-field__input", placeholder="Директор / менеджер / инженер") }}
+
+          {% for error in form.position.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="form-field customer-form-grid__wide">
+          <span class="form-field__label">{{ form.notes.label.text }}</span>
+          {{ form.notes(class="form-field__input form-field__textarea", placeholder="Заметки по клиенту") }}
+
+          {% for error in form.notes.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+      </div>
+    </section>
+
+    <div class="customer-form-actions">
+      <a class="button button--ghost" href="{{ url_for('customers.detail', customer_id=customer.id) }}">Отмена</a>
+      {{ form.submit(class="button button--primary") }}
+    </div>
+  </form>
+</section>
+{% endblock %}

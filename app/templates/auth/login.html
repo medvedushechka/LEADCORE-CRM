@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Вход — {{ crm_name }}</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-hero">
+      <div class="auth-hero__badge">LeadCore CRM</div>
+
+      <h1 class="auth-hero__title">
+        Единый центр заявок, клиентов и продаж.
+      </h1>
+
+      <p class="auth-hero__text">
+        Управляйте входящими обращениями, статусами, клиентами и задачами
+        в одной аккуратной системе.
+      </p>
+
+      <div class="auth-hero__grid">
+        <article class="auth-feature">
+          <span class="auth-feature__value">01</span>
+          <p>Заявки не теряются в мессенджерах и звонках.</p>
+        </article>
+
+        <article class="auth-feature">
+          <span class="auth-feature__value">02</span>
+          <p>Менеджеры видят свои задачи и ответственных.</p>
+        </article>
+
+        <article class="auth-feature">
+          <span class="auth-feature__value">03</span>
+          <p>Владелец видит аналитику и движение заявок.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="auth-card">
+      <div class="auth-card__header">
+        <div class="auth-card__logo">LC</div>
+
+        <div>
+          <p class="auth-card__eyebrow">{{ crm_company_name }}</p>
+          <h2 class="auth-card__title">Вход в CRM</h2>
+        </div>
+      </div>
+
+      {% include "partials/flash.html" %}
+
+      <form class="auth-form" method="post" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+        {{ form.hidden_tag() }}
+
+        <label class="form-field">
+          <span class="form-field__label">{{ form.email.label.text }}</span>
+          {{ form.email(class="form-field__input", placeholder="name@example.com", autocomplete="email") }}
+
+          {% for error in form.email.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ form.password.label.text }}</span>
+          {{ form.password(class="form-field__input", placeholder="Введите пароль", autocomplete="current-password") }}
+
+          {% for error in form.password.errors %}
+            <span class="form-field__error">{{ error }}</span>
+          {% endfor %}
+        </label>
+
+        <label class="auth-check">
+          {{ form.remember(class="auth-check__input") }}
+          <span>{{ form.remember.label.text }}</span>
+        </label>
+
+        {{ form.submit(class="auth-submit") }}
+      </form>
+
+    </section>
+  </main>
+</body>
+</html>

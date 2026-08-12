@@ -1,0 +1,19 @@
+{% if pagination and pagination.pages > 1 %}
+<nav class="pagination" aria-label="Навигация по страницам">
+  <div class="pagination__summary">
+    Показано {{ pagination.first }}–{{ pagination.last }} из {{ pagination.total }}
+  </div>
+
+  <div class="pagination__actions">
+    {% if pagination.has_prev %}
+      <a class="button button--ghost" href="{{ page_url(pagination.prev_num) }}">Назад</a>
+    {% endif %}
+
+    <span class="pagination__current">Страница {{ pagination.page }} из {{ pagination.pages }}</span>
+
+    {% if pagination.has_next %}
+      <a class="button button--ghost" href="{{ page_url(pagination.next_num) }}">Дальше</a>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}

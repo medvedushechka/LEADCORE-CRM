@@ -1,0 +1,35 @@
+<aside class="sidebar">
+  <div class="sidebar__brand">
+    <div class="sidebar__logo">LC</div>
+    <div>
+      <div class="sidebar__title">{{ crm_name }}</div>
+      <div class="sidebar__subtitle">{{ crm_company_name }}</div>
+    </div>
+  </div>
+
+  <nav class="sidebar__nav">
+    <a class="sidebar__link" href="{{ url_for('dashboard.index') }}">Дашборд</a>
+    <a class="sidebar__link" href="{{ url_for('leads.list_leads') }}">Заявки</a>
+    <a class="sidebar__link" href="{{ url_for('leads.archive') }}">Архив</a>
+    <a class="sidebar__link" href="{{ url_for('leads.kanban') }}">Канбан</a>
+    <a class="sidebar__link" href="{{ url_for('tasks.index') }}">{% if current_user.is_admin %}Задачи{% else %}Мои задачи{% endif %}</a>
+    <a class="sidebar__link" href="{{ url_for('customers.list_customers') }}">Клиенты</a>
+
+    {% if current_user.is_admin %}
+      <a class="sidebar__link" href="{{ url_for('reports.index') }}">Отчёты</a>
+      <a class="sidebar__link" href="{{ url_for('data_import.index') }}">Импорт CSV</a>
+      <a class="sidebar__link" href="{{ url_for('backups.index') }}">Бэкапы</a>
+      <a class="sidebar__link" href="{{ url_for('users.index') }}">Пользователи</a>
+      <a class="sidebar__link" href="{{ url_for('settings.index') }}">Настройки</a>
+    {% endif %}
+
+    <a
+      class="sidebar__link sidebar__link--public"
+      href="{{ url_for('public.request_form') }}"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Публичная форма ↗
+    </a>
+  </nav>
+</aside>

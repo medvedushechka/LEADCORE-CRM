@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+
+{% block title %}Дашборд — {{ crm_name }}{% endblock %}
+{% block page_title %}Рабочий стол{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero">
+  <div>
+    <p class="section-kicker">CRM-панель</p>
+    <h2 class="dashboard-hero__title">
+      Центр заявок, клиентов и продаж.
+    </h2>
+    <p class="dashboard-hero__text">
+      Быстрый обзор активных заявок, задач, срочных обращений и последних событий в CRM.
+    </p>
+  </div>
+
+  <div class="dashboard-hero__actions">
+    <a class="button button--primary" href="{{ url_for('leads.create_lead') }}">+ Новая заявка</a>
+    <a class="button button--ghost" href="{{ url_for('public.request_form') }}" target="_blank" rel="noopener noreferrer">
+      Публичная форма ↗
+    </a>
+    {% if current_user.is_admin %}
+      <a class="button button--ghost" href="{{ url_for('reports.index') }}">Отчёты</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="dashboard-metrics">
+  <article class="dashboard-metric dashboard-metric--accent">
+    <span>Активные заявки</span>
+    <strong>{{ data.summary.total_leads }}</strong>
+    <small>Не в архиве</small>
+  </article>
+
+  <article class="dashboard-metric">
+    <span>Новые сегодня</span>
+    <strong>{{ data.summary.today_leads }}</strong>
+    <small>Созданы за текущий день</small>
+  </article>
+
+  <article class="dashboard-metric">
+    <span>Открытые</span>
+    <strong>{{ data.summary.open_leads }}</strong>
+    <small>Не закрыты финальным статусом</small>
+  </article>
+
+  <article class="dashboard-metric">
+    <span>Конверсия</span>
+    <strong>{{ data.summary.conversion_rate }}%</strong>
+    <small>По закрытым заявкам</small>
+  </article>
+
+  <article class="dashboard-metric">
+    <span>Бюджет</span>
+    <strong>{{ data.summary.total_budget }}</strong>
+    <small>Сумма активных заявок</small>
+  </article>
+
+  <article class="dashboard-metric">
+    <span>Мои задачи</span>
+    <strong>{{ data.summary.my_open_tasks }}</strong>
+    <small>Открытые задачи</small>
+  </article>
+
+  <article class="dashboard-metric dashboard-metric--danger">
+    <span>Просрочено</span>
+    <strong>{{ data.summary.overdue_tasks }}</strong>
+    <small>Задачи с истёкшим сроком</small>
+  </article>
+
+  <article class="dashboard-metric">
+    <span>Без ответственного</span>
+    <strong>{{ data.summary.unassigned_leads }}</strong>
+    <small>Нужно назначить менеджера</small>
+  </article>
+</section>
+
+<section class="dashboard-layout">
+  <article class="dashboard-card dashboard-card--wide">
+    <div class="dashboard-card__header">
+      <div>
+        <h3>Что требует внимания</h3>
+        <p>Автоматическая сводка по проблемным местам.</p>
+      </div>
+    </div>
+
+    <div class="attention-grid">
+      {% for item in data.attention %}
+        <article class="attention-card attention-card--{{ item.type }}">
+          <div>
+            <strong>{{ item.title }}</strong>
+            <p>{{ item.text }}</p>
+          </div>
+
+          <a
+            href="{{ url_for(item.url_endpoint, **item.url_params) }}"
+          >
+            {{ item.button }}
+          </a>
+        </article>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="dashboard-card dashboard-card--wide">
+    <div class="dashboard-card__header">
+      <div>
+        <h3>Динамика заявок</h3>
+        <p>Новые активные заявки за последние {{ data.days }} дней.</p>
+      </div>
+    </div>
+
+    <div class="dashboard-chart">
+      {% for item in data.daily_stats %}
+        <div class="dashboard-chart__item">
+          <div class="dashboard-chart__bar-wrap">
+            <span
+              class="dashboard-chart__bar"
+              style="height: {{ item.height }}%;"
+              title="{{ item.label }}: {{ item.count }}"
+            ></span>
+          </div>
+          <small>{{ item.label }}</small>
+        </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="dashboard-card">
+    <div class="dashboard-card__header">
+      <div>
+        <h3>Мои ближайшие задачи</h3>
+        <p>Открытые задачи, назначенные на вас.</p>
+      </div>
+
+      <a href="{{ url_for('tasks.index') }}">Все задачи</a>
+    </div>
+
+    {% if data.my_tasks %}
+      <div class="dashboard-task-list">
+        {% for task in data.my_tasks %}
+          {% set is_overdue = task.due_at and task.due_at < data.now %}
+          <a
+            class="dashboard-task {% if is_overdue %}dashboard-task--overdue{% endif %}"
+            href="{{ url_for('leads.detail', lead_id=task.lead.id) }}"
+          >
+            <div>
+              <strong>{{ task.title }}</strong>
+              <span>Заявка #{{ task.lead.id }} · {{ task.lead.title }}</span>
+            </div>
+
+            <small>
+              {% if task.due_at %}
+                {{ task.due_at.strftime("%d.%m.%Y %H:%M") }}
+              {% else %}
+                Без срока
+              {% endif %}
+            </small>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="dashboard-empty">У вас нет открытых задач.</p>
+    {% endif %}
+  </article>
+
+  <article class="dashboard-card">
+    <div class="dashboard-card__header">
+      <div>
+        <h3>Статусы воронки</h3>
+        <p>Распределение активных заявок.</p>
+      </div>
+
+      <a href="{{ url_for('leads.kanban') }}">Канбан</a>
+    </div>
+
+    <div class="dashboard-status-list">
+      {% for item in data.status_stats %}
+        <div class="dashboard-status" style="--row-color: {{ item.color }};">
+          <div class="dashboard-status__top">
+            <span>{{ item.title }}</span>
+            <strong>{{ item.count }}</strong>
+          </div>
+
+          <div class="dashboard-status__track">
+            <span style="width: {{ item.percent }}%;"></span>
+          </div>
+
+          <small>{{ item.percent }}%</small>
+        </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="dashboard-card">
+    <div class="dashboard-card__header">
+      <div>
+        <h3>Последние заявки</h3>
+        <p>Недавно созданные обращения.</p>
+      </div>
+
+      <a href="{{ url_for('leads.list_leads') }}">Все заявки</a>
+    </div>
+
+    {% if data.recent_leads %}
+      <div class="dashboard-lead-list">
+        {% for lead in data.recent_leads %}
+          <a class="dashboard-lead" href="{{ url_for('leads.detail', lead_id=lead.id) }}">
+            <div>
+              <span>Заявка #{{ lead.id }}</span>
+              <strong>{{ lead.title }}</strong>
+              <small>
+                {{ lead.customer.full_name }}
+                {% if lead.customer.company_name %}
+                  · {{ lead.customer.company_name }}
+                {% endif %}
+              </small>
+            </div>
+
+            {% if lead.status %}
+              <em style="--chip-color: {{ lead.status.color }};">{{ lead.status.title }}</em>
+            {% else %}
+              <em>Без статуса</em>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="dashboard-empty">Заявок пока нет.</p>
+    {% endif %}
+  </article>
+
+  <article class="dashboard-card">
+    <div class="dashboard-card__header">
+      <div>
+        <h3>Срочные заявки</h3>
+        <p>Высокий или срочный приоритет.</p>
+      </div>
+    </div>
+
+    {% if data.urgent_leads %}
+      <div class="dashboard-lead-list">
+        {% for lead in data.urgent_leads %}
+          <a class="dashboard-lead dashboard-lead--urgent" href="{{ url_for('leads.detail', lead_id=lead.id) }}">
+            <div>
+              <span>
+                {% if lead.priority == "urgent" %}
+                  Срочный
+                {% else %}
+                  Высокий
+                {% endif %}
+              </span>
+              <strong>{{ lead.title }}</strong>
+              <small>{{ lead.customer.full_name }}</small>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="dashboard-empty">Срочных заявок сейчас нет.</p>
+    {% endif %}
+  </article>
+
+  <article class="dashboard-card">
+    <div class="dashboard-card__header">
+      <div>
+        <h3>Источники</h3>
+        <p>Откуда приходят заявки.</p>
+      </div>
+    </div>
+
+    {% if data.source_stats %}
+      <div class="dashboard-source-list">
+        {% for item in data.source_stats %}
+          <div class="dashboard-source" style="--row-color: {{ item.color }};">
+            <span class="dashboard-source__dot"></span>
+
+            <div>
+              <strong>{{ item.title }}</strong>
+              <small>{{ item.count }} заявок · {{ item.percent }}%</small>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="dashboard-empty">Источников пока нет.</p>
+    {% endif %}
+  </article>
+
+  <article class="dashboard-card">
+    <div class="dashboard-card__header">
+      <div>
+        <h3>Последние действия</h3>
+        <p>Свежая активность по заявкам.</p>
+      </div>
+    </div>
+
+    {% if data.recent_activity %}
+      <div class="dashboard-activity">
+        {% for activity in data.recent_activity %}
+          <a class="dashboard-activity__item" href="{{ url_for('leads.detail', lead_id=activity.lead.id) }}">
+            <span></span>
+
+            <div>
+              <strong>
+                {% if activity.action == "lead_created" %}
+                  Заявка создана
+                {% elif activity.action == "lead_updated" %}
+                  Заявка обновлена
+                {% elif activity.action == "lead_edited" %}
+                  Заявка отредактирована
+                {% elif activity.action == "lead_moved" %}
+                  Заявка перемещена
+                {% elif activity.action == "lead_archived" %}
+                  Заявка отправлена в архив
+                {% elif activity.action == "lead_restored" %}
+                  Заявка восстановлена
+                {% elif activity.action == "comment_created" %}
+                  Добавлен комментарий
+                {% elif activity.action == "task_created" %}
+                  Создана задача
+                {% elif activity.action == "task_completed" %}
+                  Задача выполнена
+                {% elif activity.action == "attachment_uploaded" %}
+                  Загружен файл
+                {% elif activity.action == "attachment_deleted" %}
+                  Удалён файл
+                {% else %}
+                  {{ activity.action }}
+                {% endif %}
+              </strong>
+
+              <p>{{ activity.lead.title }}</p>
+
+              <small>
+                {{ activity.created_at.strftime("%d.%m.%Y %H:%M") }}
+                {% if activity.user %}
+                  · {{ activity.user.name }}
+                {% endif %}
+              </small>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="dashboard-empty">История пока пустая.</p>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

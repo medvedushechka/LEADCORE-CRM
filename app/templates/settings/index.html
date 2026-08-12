@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}Настройки — {{ crm_name }}{% endblock %}
+{% block page_title %}Настройки{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="settings-head">
+  <div>
+    <p class="section-kicker">Настройки CRM</p>
+    <h2 class="section-title">Настройки системы</h2>
+    <p class="section-text">
+      Здесь можно изменить бренд CRM, название компании, статусы воронки и источники заявок.
+    </p>
+  </div>
+</section>
+
+<section class="settings-layout">
+  <article class="settings-card settings-card--brand">
+    <div class="settings-card__header">
+      <div>
+        <h3>Бренд CRM</h3>
+        <p>Эти данные отображаются в сайдбаре, заголовках и интерфейсе.</p>
+      </div>
+    </div>
+
+    <form class="settings-form" method="post" action="{{ url_for('settings.update_app_settings') }}">
+      {{ settings_form.hidden_tag() }}
+
+      <label class="form-field">
+        <span class="form-field__label">{{ settings_form.crm_name.label.text }}</span>
+        {{ settings_form.crm_name(class="form-field__input", placeholder="LeadCore CRM") }}
+      </label>
+
+      <label class="form-field">
+        <span class="form-field__label">{{ settings_form.company_name.label.text }}</span>
+        {{ settings_form.company_name(class="form-field__input", placeholder="Название компании") }}
+      </label>
+
+      <label class="form-field">
+        <span class="form-field__label">{{ settings_form.company_tagline.label.text }}</span>
+        {{ settings_form.company_tagline(class="form-field__input", placeholder="Краткое описание компании или CRM") }}
+      </label>
+
+      {% if current_user.is_admin %}
+        {{ settings_form.submit(class="button button--primary") }}
+      {% else %}
+        <p class="muted-text">Изменять настройки может только администратор.</p>
+      {% endif %}
+    </form>
+  </article>
+
+  <article class="settings-card">
+    <div class="settings-card__header">
+      <div>
+        <h3>Статусы заявок</h3>
+        <p>Колонки канбана и этапы воронки.</p>
+      </div>
+    </div>
+
+    <div class="settings-list">
+      {% for status in statuses %}
+        <div class="settings-row" style="--row-color: {{ status.color }};">
+          <span class="settings-row__dot"></span>
+
+          <div>
+            <strong>{{ status.title }}</strong>
+            <small>{{ status.key }} · порядок {{ status.sort_order }}</small>
+          </div>
+
+          {% if status.is_final %}
+            <em>Финальный</em>
+          {% endif %}
+
+          {% if current_user.is_admin %}
+            <button
+              class="settings-edit-button"
+              type="button"
+              data-settings-fill-status
+              data-id="{{ status.id }}"
+              data-key="{{ status.key }}"
+              data-title="{{ status.title }}"
+              data-color="{{ status.color }}"
+              data-sort-order="{{ status.sort_order }}"
+              data-is-final="{{ 1 if status.is_final else 0 }}"
+            >
+              Изменить
+            </button>
+
+            <form method="post" action="{{ url_for('settings.delete_status', status_id=status.id) }}">
+              {{ status_form.csrf_token }}
+              <button class="settings-delete-button" type="submit">Удалить</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if current_user.is_admin %}
+      <form class="settings-inline-form" method="post" action="{{ url_for('settings.save_status') }}">
+        {{ status_form.hidden_tag() }}
+
+        {{ status_form.status_id(id="status_id") }}
+
+        <label class="form-field">
+          <span class="form-field__label">{{ status_form.key.label.text }}</span>
+          {{ status_form.key(class="form-field__input", id="status_key", placeholder="new_status") }}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ status_form.title.label.text }}</span>
+          {{ status_form.title(class="form-field__input", id="status_title", placeholder="Новый статус") }}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ status_form.color.label.text }}</span>
+          {{ status_form.color(class="form-field__input settings-color-input", id="status_color", type="color", value="#6ee7b7") }}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ status_form.sort_order.label.text }}</span>
+          {{ status_form.sort_order(class="form-field__input", id="status_sort_order", value="100") }}
+        </label>
+
+        <label class="settings-check">
+          {{ status_form.is_final(id="status_is_final") }}
+          <span>{{ status_form.is_final.label.text }}</span>
+        </label>
+
+        {{ status_form.submit(class="button button--primary") }}
+
+        <button class="button button--ghost" type="button" data-settings-reset-status>
+          Очистить
+        </button>
+      </form>
+    {% endif %}
+  </article>
+
+  <article class="settings-card">
+    <div class="settings-card__header">
+      <div>
+        <h3>Источники заявок</h3>
+        <p>Каналы, откуда приходят обращения.</p>
+      </div>
+    </div>
+
+    <div class="settings-list">
+      {% for source in sources %}
+        <div class="settings-row" style="--row-color: {{ source.color }};">
+          <span class="settings-row__dot"></span>
+
+          <div>
+            <strong>{{ source.title }}</strong>
+            <small>{{ source.key }}</small>
+          </div>
+
+          {% if current_user.is_admin %}
+            <button
+              class="settings-edit-button"
+              type="button"
+              data-settings-fill-source
+              data-id="{{ source.id }}"
+              data-key="{{ source.key }}"
+              data-title="{{ source.title }}"
+              data-color="{{ source.color }}"
+            >
+              Изменить
+            </button>
+
+            <form method="post" action="{{ url_for('settings.delete_source', source_id=source.id) }}">
+              {{ source_form.csrf_token }}
+              <button class="settings-delete-button" type="submit">Удалить</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if current_user.is_admin %}
+      <form class="settings-inline-form settings-inline-form--source" method="post" action="{{ url_for('settings.save_source') }}">
+        {{ source_form.hidden_tag() }}
+
+        {{ source_form.source_id(id="source_id") }}
+
+        <label class="form-field">
+          <span class="form-field__label">{{ source_form.key.label.text }}</span>
+          {{ source_form.key(class="form-field__input", id="source_key", placeholder="new_source") }}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ source_form.title.label.text }}</span>
+          {{ source_form.title(class="form-field__input", id="source_title", placeholder="Новый источник") }}
+        </label>
+
+        <label class="form-field">
+          <span class="form-field__label">{{ source_form.color.label.text }}</span>
+          {{ source_form.color(class="form-field__input settings-color-input", id="source_color", type="color", value="#60a5fa") }}
+        </label>
+
+        {{ source_form.submit(class="button button--primary") }}
+
+        <button class="button button--ghost" type="button" data-settings-reset-source>
+          Очистить
+        </button>
+      </form>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

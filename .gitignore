@@ -1,0 +1,70 @@
+# Файлы Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+
+# Виртуальные окружения
+.venv/
+venv/
+env/
+ENV/
+
+# Переменные окружения и секреты
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Локальные данные Flask
+instance/leadcore.sqlite3
+instance/*.sqlite3
+instance/*.db
+
+# Пользовательские загрузки и резервные копии
+instance/uploads/
+instance/backups/
+
+# Логи и результаты тестов
+*.log
+logs/
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Редакторы и IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Системные файлы
+.DS_Store
+Thumbs.db
+
+# Сборка и пакеты
+build/
+dist/
+*.egg-info/
+
+# Фронтенд-зависимости, если появятся позже
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Локальные архивы
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+
+# Временные файлы
+tmp/
+temp/
+*.tmp
+*.bak

@@ -1,0 +1,40 @@
+<header class="topbar">
+  <div>
+    <div class="topbar__eyebrow">CRM-панель</div>
+    <h1 class="topbar__title">{{ active_page_title | trim }}</h1>
+  </div>
+
+  <form class="global-search" method="get" action="{{ url_for('search.index') }}">
+    <input
+      type="search"
+      name="q"
+      value="{{ request.args.get('q', '') }}"
+      placeholder="Поиск по CRM..."
+      aria-label="Поиск по CRM"
+    >
+    <button type="submit">Найти</button>
+  </form>
+
+  <div class="topbar__actions">
+    {% if current_user.is_authenticated %}
+      <div class="user-pill">
+        <span class="user-pill__avatar">
+          {{ current_user.name[:1] }}
+        </span>
+
+        <span class="user-pill__content">
+          <strong>{{ current_user.name }}</strong>
+          <small>{{ current_user.role }}</small>
+        </span>
+      </div>
+
+      <a class="button button--ghost" href="{{ url_for('leads.list_leads') }}">Все заявки</a>
+      <a class="button button--primary" href="{{ url_for('leads.create_lead') }}">+ Новая заявка</a>
+
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button button--ghost" type="submit">Выйти</button>
+      </form>
+    {% endif %}
+  </div>
+</header>

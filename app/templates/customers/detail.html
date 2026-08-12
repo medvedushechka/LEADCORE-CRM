@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}{{ customer.full_name }} — {{ crm_name }}{% endblock %}
+{% block page_title %}Клиент #{{ customer.id }}{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/customers.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="customer-detail-layout">
+  <article class="customer-profile">
+    <div class="customer-profile__hero">
+      <div class="customer-profile__avatar">
+        {{ customer.full_name[:1] }}
+      </div>
+
+      <div>
+        <p class="section-kicker">Карточка клиента</p>
+        <h2 class="customer-profile__title">{{ customer.full_name }}</h2>
+
+        <p class="customer-profile__company">
+          {% if customer.company_name %}
+            {{ customer.company_name }}
+          {% else %}
+            Компания не указана
+          {% endif %}
+        </p>
+      </div>
+
+      <div class="customer-profile__actions">
+        <a class="button button--ghost" href="{{ url_for('customers.list_customers') }}">К списку</a>
+        <a class="button button--primary" href="{{ url_for('customers.edit', customer_id=customer.id) }}">Редактировать</a>
+      </div>
+    </div>
+
+    <div class="customer-profile__contacts">
+      <div>
+        <span>Телефон</span>
+        <strong>{{ customer.phone or "—" }}</strong>
+      </div>
+
+      <div>
+        <span>Email</span>
+        <strong>{{ customer.email or "—" }}</strong>
+      </div>
+
+      <div>
+        <span>Должность</span>
+        <strong>{{ customer.position or "—" }}</strong>
+      </div>
+
+      <div>
+        <span>Дата создания</span>
+        <strong>{{ customer.created_at.strftime("%d.%m.%Y %H:%M") }}</strong>
+      </div>
+    </div>
+
+    <section class="customer-notes">
+      <h3>Заметки</h3>
+
+      {% if customer.notes %}
+        <p>{{ customer.notes }}</p>
+      {% else %}
+        <p class="muted-text">Заметки по клиенту пока не добавлены.</p>
+      {% endif %}
+    </section>
+  </article>
+
+  <aside class="customer-side">
+    <article class="customer-stat customer-stat--accent">
+      <span>Всего заявок</span>
+      <strong>{{ stats.total_leads }}</strong>
+    </article>
+
+    <article class="customer-stat">
+      <span>Открытые</span>
+      <strong>{{ stats.open_leads }}</strong>
+    </article>
+
+    <article class="customer-stat">
+      <span>Успешные</span>
+      <strong>{{ stats.won_leads }}</strong>
+    </article>
+
+    <article class="customer-stat">
+      <span>Бюджет</span>
+      <strong>{{ stats.total_budget }}</strong>
+    </article>
+  </aside>
+</section>
+
+<section class="customer-leads-section">
+  <div class="customer-leads-section__head">
+    <div>
+      <p class="section-kicker">История заявок</p>
+      <h2 class="section-title">История заявок</h2>
+    </div>
+
+    <a class="button button--primary" href="{{ url_for('leads.create_lead', customer_id=customer.id) }}">
+      + Новая заявка
+    </a>
+  </div>
+
+  {% if leads %}
+    <div class="customer-leads-list">
+      {% for lead in leads %}
+        <a class="customer-lead-row" href="{{ url_for('leads.detail', lead_id=lead.id) }}">
+          <div>
+            <span>
+              Заявка #{{ lead.id }}
+              {% if lead.is_archived %} · Архив{% endif %}
+            </span>
+            <strong>{{ lead.title }}</strong>
+            <small>{{ lead.created_at.strftime("%d.%m.%Y %H:%M") }}</small>
+          </div>
+
+          <div class="customer-lead-row__meta">
+            {% if lead.status %}
+              <em style="--chip-color: {{ lead.status.color }};">
+                {{ lead.status.title }}
+              </em>
+            {% else %}
+              <em>Без статуса</em>
+            {% endif %}
+
+            <span class="priority-badge priority-badge--{{ lead.priority }}">
+              {% if lead.priority == "low" %}
+                Низкий
+              {% elif lead.priority == "high" %}
+                Высокий
+              {% elif lead.priority == "urgent" %}
+                Срочный
+              {% else %}
+                Обычный
+              {% endif %}
+            </span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="empty-state">
+      <div class="empty-state__icon">📥</div>
+      <h2 class="empty-state__title">У клиента пока нет заявок</h2>
+      <p class="empty-state__text">
+        Создай заявку, чтобы она появилась в истории клиента.
+      </p>
+    </section>
+  {% endif %}
+</section>
+{% endblock %}
